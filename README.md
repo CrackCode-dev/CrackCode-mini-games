@@ -1,7 +1,3 @@
-# CrackCode-mini-games
-
-# CrackCode-mini-games
-
 ## CrackCode Mini Games
 
 This repository contains a collection of lightweight browser-based mini games developed as part of the **CrackCode platform**. These games are designed to provide an interactive and gamified learning experience where users can reinforce technical knowledge while playing simple challenge-based games.
