@@ -1,0 +1,248 @@
+/* ==============================================
+   CODE WORDLE - GLOBAL STYLES
+   ============================================== */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===================
+   CSS VARIABLES
+   =================== */
+:root {
+  --color-correct: #22c55e;
+  --color-present: #eab308;
+  --color-absent: #3f3f46;
+  --color-empty: #27272a;
+  --color-border: #52525b;
+  --color-primary: #8b5cf6;
+}
+
+/* ===================
+   BASE STYLES
+   =================== */
+html, body, #root {
+  min-height: 100vh;
+  background-color: #09090b;
+  color: #fafafa;
+  overflow-x: hidden;
+}
+
+/* Selection color */
+::selection {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #18181b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}
+
+/* ===================
+   CELL STYLES
+   =================== */
+.cell {
+  @apply w-14 h-14 md:w-16 md:h-16 border-2 rounded-lg;
+  @apply flex items-center justify-center;
+  @apply text-2xl md:text-3xl font-bold uppercase;
+  @apply transition-all duration-150;
+  @apply select-none;
+}
+
+.cell-empty {
+  @apply bg-dark-200 border-cell-border;
+}
+
+.cell-filled {
+  @apply bg-cell-filled border-zinc-500;
+  @apply animate-pop;
+}
+
+.cell-active {
+  @apply border-primary animate-pulse-border;
+}
+
+.cell-correct {
+  @apply bg-correct border-correct text-white;
+}
+
+.cell-present {
+  @apply bg-present border-present text-white;
+}
+
+.cell-absent {
+  @apply bg-absent border-absent text-white;
+}
+
+/* Flip animation for revealing */
+.cell-reveal {
+  animation: flip 0.6s ease forwards;
+  transform-style: preserve-3d;
+}
+
+/* ===================
+   KEYBOARD STYLES
+   =================== */
+.key {
+  @apply px-3 py-4 md:px-4 md:py-5 rounded-md;
+  @apply font-semibold text-sm md:text-base uppercase;
+  @apply transition-all duration-150;
+  @apply select-none cursor-pointer;
+  @apply flex items-center justify-center;
+  min-width: 32px;
+}
+
+.key-default {
+  @apply bg-zinc-600 text-white;
+  @apply hover:bg-zinc-500 active:bg-zinc-400;
+}
+
+.key-correct {
+  @apply bg-correct text-white;
+}
+
+.key-present {
+  @apply bg-present text-white;
+}
+
+.key-absent {
+  @apply bg-zinc-800 text-zinc-500;
+}
+
+.key-action {
+  @apply bg-zinc-500 text-white px-4 md:px-6;
+  @apply hover:bg-zinc-400;
+}
+
+/* ===================
+   HINT PANEL
+   =================== */
+.hint-panel {
+  @apply bg-dark-200 border border-zinc-700 rounded-xl p-4;
+  @apply shadow-lg;
+}
+
+.hint-tag {
+  @apply inline-block px-3 py-1 rounded-full text-xs font-mono;
+  @apply bg-primary/20 text-primary border border-primary/30;
+}
+
+/* ===================
+   TOAST MESSAGES
+   =================== */
+.toast {
+  @apply fixed top-20 left-1/2 transform -translate-x-1/2;
+  @apply px-6 py-3 rounded-lg shadow-lg;
+  @apply font-semibold text-center;
+  @apply z-50;
+  animation: slideUp 0.3s ease-out, fadeIn 0.3s ease-out;
+}
+
+.toast-error {
+  @apply bg-red-500 text-white;
+}
+
+.toast-success {
+  @apply bg-correct text-white;
+}
+
+.toast-info {
+  @apply bg-primary text-white;
+}
+
+/* ===================
+   MODAL STYLES
+   =================== */
+.modal-backdrop {
+  @apply fixed inset-0 bg-black/80 backdrop-blur-sm z-40;
+}
+
+.modal-content {
+  @apply bg-dark-200 border border-zinc-700 rounded-2xl;
+  @apply p-6 md:p-8 max-w-md w-full mx-4;
+  @apply shadow-2xl;
+}
+
+/* ===================
+   STATISTICS BOX
+   =================== */
+.stat-box {
+  @apply flex flex-col items-center p-3;
+}
+
+.stat-value {
+  @apply text-3xl md:text-4xl font-bold text-white;
+}
+
+.stat-label {
+  @apply text-xs text-zinc-400 uppercase tracking-wider mt-1;
+}
+
+/* ===================
+   DIFFICULTY BADGE
+   =================== */
+.difficulty-badge {
+  @apply px-4 py-2 rounded-lg border-2 font-semibold;
+  @apply transition-all duration-200 cursor-pointer;
+}
+
+.difficulty-badge.selected {
+  @apply border-primary bg-primary/20 text-primary;
+  @apply shadow-lg shadow-primary/20;
+}
+
+.difficulty-badge:not(.selected) {
+  @apply border-zinc-600 bg-zinc-800 text-zinc-400;
+  @apply hover:border-zinc-500 hover:text-zinc-300;
+}
+
+/* ===================
+   RESPONSIVE GRID
+   =================== */
+@media (max-width: 400px) {
+  .cell {
+    @apply w-12 h-12 text-xl;
+  }
+  
+  .key {
+    @apply px-2 py-3 text-xs;
+    min-width: 26px;
+  }
+}
+
+/* ===================
+   CELEBRATION EFFECT
+   =================== */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: confetti-fall 3s ease-out forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
