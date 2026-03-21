@@ -1,6 +1,4 @@
-// ==============================================
 // MAIN.JSX - Application Entry Point
-// ==============================================
 // This file bootstraps our React application
 
 import React from 'react';
@@ -26,27 +24,3 @@ root.render(
   </React.StrictMode>
 );
 
-// ==============================================
-// COMPONENT HIERARCHY
-// ==============================================
-/*
-  main.jsx
-    └── App.jsx
-        ├── StartScreen (when IDLE)
-        │   └── Difficulty selection
-        │   └── Start button
-        │
-        ├── Battlefield (when PLAYING/ANSWERING/PAUSED)
-        │   ├── WaveIndicator
-        │   ├── ScoreDisplay
-        │   ├── Server (defend this!)
-        │   ├── Turret (shoots bugs)
-        │   ├── LaserBeam (attack effect)
-        │   ├── Bugs (enemies)
-        │   ├── QuestionPanel (coding questions)
-        │   └── PauseMenu (when paused)
-        │
-        └── GameOverScreen (when GAMEOVER)
-            └── Final stats
-            └── Play again
-*/

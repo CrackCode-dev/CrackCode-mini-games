@@ -1,6 +1,4 @@
-// ==============================================
 // APP COMPONENT - Main Application Entry
-// ==============================================
 // Root component that handles screen routing
 
 import React from 'react';
