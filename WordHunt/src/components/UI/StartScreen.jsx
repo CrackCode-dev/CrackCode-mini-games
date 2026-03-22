@@ -1,16 +1,14 @@
-// ==============================================
 // START SCREEN COMPONENT
-// ==============================================
 // Main menu with difficulty selection and resume option
 
 import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import useGameStore from '../../stores/gameStore';
 import { GAME_CONFIG } from '../../constants/gameConfig';
+import { playClick, playSelect, unlockAudioOnUserGesture } from '../../utils/soundManager';
 
 /**
  * StartScreen Component
- * 
  * Shows:
  * - Game title
  * - Resume game button (if saved game exists)
@@ -27,14 +25,16 @@ const StartScreen = () => {
   const difficulty = useGameStore(state => state.difficulty);
   const stats = useGameStore(state => state.stats);
   const hasSavedGame = useGameStore(state => state.hasSavedGame);
-  
+
   const difficulties = Object.entries(GAME_CONFIG.DIFFICULTY);
-  
+
   // Check for saved game on mount
   useEffect(() => {
     checkSavedGame();
+    // Attach audio unlock listener so browsers allow WebAudio/Howler after first gesture
+    if (typeof window !== 'undefined') unlockAudioOnUserGesture();
   }, [checkSavedGame]);
-  
+
   // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -43,23 +43,30 @@ const StartScreen = () => {
       transition: { staggerChildren: 0.1, delayChildren: 0.2 }
     }
   };
-  
+
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
     visible: { y: 0, opacity: 1 }
   };
-  
+
   // Handle resume
   const handleResume = () => {
+    playClick();
     resumeGame();
   };
-  
+
   // Handle new game (clears saved game)
   const handleNewGame = () => {
+    playClick();
     clearSavedGame();
     startGame();
   };
-  
+
+  const handleSelectDifficulty = (key) => {
+    playSelect();
+    setDifficulty(key);
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-dark-500">
       <motion.div
@@ -78,7 +85,7 @@ const StartScreen = () => {
             💻 Guess the programming term!
           </p>
         </motion.div>
-        
+
         <div className='flex flex-row gap-10 justify-center items-end'>
           <div className='min-w-full'>
             {/* How to Play */}
@@ -165,7 +172,7 @@ const StartScreen = () => {
                   <motion.button
                     key={key}
                     className={`difficulty-badge ${difficulty === key ? 'selected' : ''}`}
-                    onClick={() => setDifficulty(key)}
+                    onClick={() => handleSelectDifficulty(key)}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
@@ -222,17 +229,17 @@ const StartScreen = () => {
             </motion.button>
           </div>
         </div>
-        
+
         {/* Keyboard Hint */}
-        <motion.div 
+        <motion.div
           variants={itemVariants}
           className="mt-10 text-center text-zinc-600 text-xs"
         >
           Press <kbd className="px-2 py-1 bg-zinc-800 rounded">ENTER</kbd> to start
         </motion.div>
-        
+
         {/* Footer */}
-        <motion.div 
+        <motion.div
           variants={itemVariants}
           className="absolute bottom-0 left-0 right-0 mt-8 mb-8 text-center text-zinc-700 text-xs"
         >

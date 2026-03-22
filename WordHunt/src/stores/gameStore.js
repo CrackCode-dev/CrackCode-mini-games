@@ -4,6 +4,7 @@
 // Manages all game state for CodeWordle
 
 import { create } from 'zustand';
+import { playClick, playSuccess, playFail, playSelect } from '../utils/soundManager';
 import { GAME_CONFIG } from '../constants/gameConfig';
 import { getRandomWord, isValidWord } from '../data/words';
 
@@ -15,7 +16,7 @@ const { CELL_STATE, GAME_STATE } = GAME_CONFIG;
  * @param {number} cols - Word length
  */
 const createEmptyGrid = (rows, cols) => {
-  return Array(rows).fill(null).map(() => 
+  return Array(rows).fill(null).map(() =>
     Array(cols).fill(null).map(() => ({
       letter: '',
       state: CELL_STATE.EMPTY,
@@ -30,33 +31,33 @@ const initialState = {
   // Game state
   gameState: GAME_STATE.IDLE,
   difficulty: 'MEDIUM',
-  
+
   // Current word to guess
   targetWord: null,
   targetHints: [],
   targetCategory: '',
-  
+
   // Grid state
   grid: [],
   currentRow: 0,
   currentCol: 0,
-  
+
   // Hint system - progressive hints
   visibleHints: 3,        // Number of hints currently visible
   wrongGuessCount: 0,     // Track wrong guesses for extra hints
-  
+
   // Keyboard state (tracks letter states for visual feedback)
   keyboardState: {},
-  
+
   // UI state
   isRevealing: false,
   shakingRow: -1,
   showToast: null,
   toastType: 'info',
-  
+
   // Saved game indicator
   hasSavedGame: false,
-  
+
   // Statistics
   stats: {
     gamesPlayed: 0,
@@ -72,18 +73,19 @@ const initialState = {
  */
 const useGameStore = create((set, get) => ({
   ...initialState,
-  
+
   // ===================
   // ACTIONS
   // ===================
-  
+
   /**
    * Set difficulty level
    */
   setDifficulty: (difficulty) => {
+    playSelect();
     set({ difficulty });
   },
-  
+
   /**
    * Start a new game
    */
@@ -91,16 +93,17 @@ const useGameStore = create((set, get) => ({
     const { difficulty } = get();
     const settings = GAME_CONFIG.DIFFICULTY[difficulty];
     const wordData = getRandomWord(settings.wordLength);
-    
+
+    playClick();
     console.log('🎮 New game started!');
     console.log('🎯 Target word:', wordData.word);
     console.log('📊 Grid size:', `${settings.wordLength}×${settings.maxGuesses}`);
-    
+
     // Clear any saved game
     try {
       localStorage.removeItem(GAME_CONFIG.STORAGE_KEYS.SAVED_GAME);
-    } catch (e) {}
-    
+    } catch (e) { }
+
     set({
       gameState: GAME_STATE.PLAYING,
       targetWord: wordData.word.toUpperCase(),
@@ -118,7 +121,7 @@ const useGameStore = create((set, get) => ({
       hasSavedGame: false,
     });
   },
-  
+
   /**
    * Resume a saved game
    */
@@ -140,22 +143,22 @@ const useGameStore = create((set, get) => ({
       console.error('Failed to resume game:', e);
     }
   },
-  
+
   /**
    * Save current game state and go to menu
    */
   pauseGame: () => {
-    const { 
+    const {
       gameState, difficulty, targetWord, targetHints, targetCategory,
-      grid, currentRow, currentCol, visibleHints, wrongGuessCount, keyboardState 
+      grid, currentRow, currentCol, visibleHints, wrongGuessCount, keyboardState
     } = get();
-    
+
     // Only save if actually playing
     if (gameState !== GAME_STATE.PLAYING) {
       set({ gameState: GAME_STATE.IDLE });
       return;
     }
-    
+
     // Save game state
     const gameData = {
       difficulty,
@@ -169,20 +172,20 @@ const useGameStore = create((set, get) => ({
       wrongGuessCount,
       keyboardState,
     };
-    
+
     try {
       localStorage.setItem(GAME_CONFIG.STORAGE_KEYS.SAVED_GAME, JSON.stringify(gameData));
       console.log('💾 Game saved!');
     } catch (e) {
       console.error('Failed to save game:', e);
     }
-    
-    set({ 
+
+    set({
       gameState: GAME_STATE.IDLE,
       hasSavedGame: true,
     });
   },
-  
+
   /**
    * Check if there's a saved game
    */
@@ -195,29 +198,29 @@ const useGameStore = create((set, get) => ({
       return false;
     }
   },
-  
+
   /**
    * Clear saved game
    */
   clearSavedGame: () => {
     try {
       localStorage.removeItem(GAME_CONFIG.STORAGE_KEYS.SAVED_GAME);
-    } catch (e) {}
+    } catch (e) { }
     set({ hasSavedGame: false });
   },
-  
+
   /**
    * Add a letter to current position
    */
   addLetter: (letter) => {
     const { gameState, grid, currentRow, currentCol, difficulty, isRevealing } = get();
-    
+
     if (gameState !== GAME_STATE.PLAYING || isRevealing) return;
-    
+
     const settings = GAME_CONFIG.DIFFICULTY[difficulty];
-    
+
     if (currentCol >= settings.wordLength) return;
-    
+
     const newGrid = grid.map((row, rowIndex) => {
       if (rowIndex !== currentRow) return row;
       return row.map((cell, colIndex) => {
@@ -228,22 +231,22 @@ const useGameStore = create((set, get) => ({
         };
       });
     });
-    
+
     set({
       grid: newGrid,
       currentCol: currentCol + 1,
     });
   },
-  
+
   /**
    * Remove last letter (backspace)
    */
   removeLetter: () => {
     const { gameState, grid, currentRow, currentCol, isRevealing } = get();
-    
+
     if (gameState !== GAME_STATE.PLAYING || isRevealing) return;
     if (currentCol <= 0) return;
-    
+
     const newGrid = grid.map((row, rowIndex) => {
       if (rowIndex !== currentRow) return row;
       return row.map((cell, colIndex) => {
@@ -254,29 +257,29 @@ const useGameStore = create((set, get) => ({
         };
       });
     });
-    
+
     set({
       grid: newGrid,
       currentCol: currentCol - 1,
     });
   },
-  
+
   /**
    * Submit current guess
    */
   submitGuess: () => {
-    const { 
-      gameState, grid, currentRow, currentCol, 
+    const {
+      gameState, grid, currentRow, currentCol,
       difficulty, targetWord, keyboardState, isRevealing,
       wrongGuessCount, visibleHints, targetHints
     } = get();
-    
+
     if (gameState !== GAME_STATE.PLAYING || isRevealing) return;
-    
+
     const settings = GAME_CONFIG.DIFFICULTY[difficulty];
     const wordLength = settings.wordLength;
     const maxGuesses = settings.maxGuesses;
-    
+
     // Check if word is complete
     if (currentCol < wordLength) {
       get().showMessage(GAME_CONFIG.MESSAGES.NOT_ENOUGH_LETTERS, 'error');
@@ -284,10 +287,10 @@ const useGameStore = create((set, get) => ({
       setTimeout(() => set({ shakingRow: -1 }), 600);
       return;
     }
-    
+
     // Get the guessed word
     const guessedWord = grid[currentRow].map(cell => cell.letter).join('');
-    
+
     // ========================================
     // VALIDATE WORD - Must be in word list!
     // ========================================
@@ -297,18 +300,18 @@ const useGameStore = create((set, get) => ({
       setTimeout(() => set({ shakingRow: -1 }), 600);
       return;
     }
-    
+
     console.log(`📝 Guess #${currentRow + 1}: ${guessedWord} (Target: ${targetWord})`);
-    
+
     // Start reveal animation
     set({ isRevealing: true });
-    
+
     // === CALCULATE COLOR STATES ===
     const targetLetters = targetWord.split('');
     const guessLetters = guessedWord.split('');
     const cellStates = new Array(wordLength).fill(CELL_STATE.ABSENT);
     const usedTargetIndices = new Set();
-    
+
     // PASS 1: Find CORRECT (green) letters
     for (let i = 0; i < wordLength; i++) {
       if (guessLetters[i] === targetLetters[i]) {
@@ -316,13 +319,13 @@ const useGameStore = create((set, get) => ({
         usedTargetIndices.add(i);
       }
     }
-    
+
     // PASS 2: Find PRESENT (yellow) letters
     for (let i = 0; i < wordLength; i++) {
       if (cellStates[i] === CELL_STATE.CORRECT) continue;
-      
+
       const guessLetter = guessLetters[i];
-      
+
       for (let j = 0; j < wordLength; j++) {
         if (!usedTargetIndices.has(j) && targetLetters[j] === guessLetter) {
           cellStates[i] = CELL_STATE.PRESENT;
@@ -331,7 +334,7 @@ const useGameStore = create((set, get) => ({
         }
       }
     }
-    
+
     // === UPDATE GRID ===
     const newGrid = grid.map((row, rowIndex) => {
       if (rowIndex !== currentRow) return row;
@@ -340,15 +343,15 @@ const useGameStore = create((set, get) => ({
         state: cellStates[colIndex],
       }));
     });
-    
+
     // === UPDATE KEYBOARD ===
     const newKeyboardState = { ...keyboardState };
-    
+
     for (let i = 0; i < wordLength; i++) {
       const letter = guessLetters[i];
       const newState = cellStates[i];
       const currentState = newKeyboardState[letter];
-      
+
       if (newState === CELL_STATE.CORRECT) {
         newKeyboardState[letter] = CELL_STATE.CORRECT;
       } else if (newState === CELL_STATE.PRESENT && currentState !== CELL_STATE.CORRECT) {
@@ -357,22 +360,22 @@ const useGameStore = create((set, get) => ({
         newKeyboardState[letter] = CELL_STATE.ABSENT;
       }
     }
-    
+
     // Check if this is a win
     const isWin = guessedWord === targetWord;
-    
+
     // === PROGRESSIVE HINT SYSTEM ===
     let newWrongGuessCount = wrongGuessCount;
     let newVisibleHints = visibleHints;
-    
+
     if (!isWin) {
       newWrongGuessCount++;
-      
+
       // Check if we should reveal another hint
       const extraHintInterval = settings.extraHintInterval;
-      if (newWrongGuessCount > 0 && 
-          newWrongGuessCount % extraHintInterval === 0 &&
-          newVisibleHints < targetHints.length) {
+      if (newWrongGuessCount > 0 &&
+        newWrongGuessCount % extraHintInterval === 0 &&
+        newVisibleHints < targetHints.length) {
         newVisibleHints++;
         // Show toast about new hint
         setTimeout(() => {
@@ -380,23 +383,23 @@ const useGameStore = create((set, get) => ({
         }, wordLength * GAME_CONFIG.ANIMATION.FLIP_DELAY + 500);
       }
     }
-    
+
     // Apply updates
-    set({ 
-      grid: newGrid, 
+    set({
+      grid: newGrid,
       keyboardState: newKeyboardState,
       wrongGuessCount: newWrongGuessCount,
       visibleHints: newVisibleHints,
     });
-    
+
     // Check win/loss after animation
     const revealDelay = wordLength * GAME_CONFIG.ANIMATION.FLIP_DELAY + 300;
-    
+
     setTimeout(() => {
       const isLastGuess = currentRow >= maxGuesses - 1;
-      
+
       console.log(`🎯 Win: ${isWin}, Last guess: ${isLastGuess}, Row: ${currentRow + 1}/${maxGuesses}`);
-      
+
       if (isWin) {
         console.log('🎉 Player won!');
         get().handleWin(currentRow + 1);
@@ -412,13 +415,13 @@ const useGameStore = create((set, get) => ({
       }
     }, revealDelay);
   },
-  
+
   /**
    * Handle winning the game
    */
   handleWin: (guessCount) => {
     const { stats } = get();
-    
+
     const newStats = {
       ...stats,
       gamesPlayed: stats.gamesPlayed + 1,
@@ -428,12 +431,13 @@ const useGameStore = create((set, get) => ({
       guessDistribution: [...stats.guessDistribution],
     };
     newStats.guessDistribution[guessCount - 1]++;
-    
+
     try {
       localStorage.setItem(GAME_CONFIG.STORAGE_KEYS.STATS, JSON.stringify(newStats));
       localStorage.removeItem(GAME_CONFIG.STORAGE_KEYS.SAVED_GAME);
-    } catch (e) {}
-    
+    } catch (e) { }
+
+    playSuccess();
     set({
       gameState: GAME_STATE.WON,
       stats: newStats,
@@ -441,24 +445,25 @@ const useGameStore = create((set, get) => ({
       hasSavedGame: false,
     });
   },
-  
+
   /**
    * Handle losing the game
    */
   handleLoss: () => {
     const { stats } = get();
-    
+
     const newStats = {
       ...stats,
       gamesPlayed: stats.gamesPlayed + 1,
       currentStreak: 0,
     };
-    
+
     try {
       localStorage.setItem(GAME_CONFIG.STORAGE_KEYS.STATS, JSON.stringify(newStats));
       localStorage.removeItem(GAME_CONFIG.STORAGE_KEYS.SAVED_GAME);
-    } catch (e) {}
-    
+    } catch (e) { }
+
+    playFail();
     set({
       gameState: GAME_STATE.LOST,
       stats: newStats,
@@ -466,37 +471,37 @@ const useGameStore = create((set, get) => ({
       hasSavedGame: false,
     });
   },
-  
+
   /**
    * Show toast notification
    */
   showMessage: (message, type = 'info') => {
     set({ showToast: message, toastType: type });
-    
+
     setTimeout(() => {
       set({ showToast: null });
     }, 2000);
   },
-  
+
   /**
    * Reset game to menu
    */
   resetGame: () => {
     const { stats, difficulty } = get();
-    
+
     // Clear saved game
     try {
       localStorage.removeItem(GAME_CONFIG.STORAGE_KEYS.SAVED_GAME);
-    } catch (e) {}
-    
-    set({ 
+    } catch (e) { }
+
+    set({
       ...initialState,
       stats,
       difficulty,
       hasSavedGame: false,
     });
   },
-  
+
   /**
    * Load stats from localStorage
    */
@@ -506,36 +511,36 @@ const useGameStore = create((set, get) => ({
       if (saved) {
         set({ stats: JSON.parse(saved) });
       }
-    } catch (e) {}
-    
+    } catch (e) { }
+
     // Also check for saved game
     get().checkSavedGame();
   },
-  
+
   // ===================
   // SELECTORS
   // ===================
-  
+
   getWordLength: () => {
     const { difficulty } = get();
     return GAME_CONFIG.DIFFICULTY[difficulty].wordLength;
   },
-  
+
   getMaxGuesses: () => {
     const { difficulty } = get();
     return GAME_CONFIG.DIFFICULTY[difficulty].maxGuesses;
   },
-  
+
   getRemainingGuesses: () => {
     const { currentRow, difficulty } = get();
     return GAME_CONFIG.DIFFICULTY[difficulty].maxGuesses - currentRow;
   },
-  
+
   getVisibleHintsArray: () => {
     const { targetHints, visibleHints } = get();
     return targetHints.slice(0, visibleHints);
   },
-  
+
   getTotalHints: () => {
     const { targetHints } = get();
     return targetHints.length;
