@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrackCode Arcade</title>
+  <meta name="description" content="CrackCode Mini Games Arcade — sharpen your coding skills through play." />
+  <meta name="theme-color" content="#06060e" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles/arcade.css" />
+</head>
+<body>
+  <!-- ===== NOISE TEXTURE OVERLAY ===== -->
+  <div class="noise" aria-hidden="true"></div>
+
+  <!-- ===== SCANLINE OVERLAY ===== -->
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- ===== FLOATING PARTICLES (generated via JS) ===== -->
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header__badge">CrackCode</div>
+    <h1 class="header__title" data-text="ARCADE">ARCADE</h1>
+    <p class="header__subtitle">Pick a game. Sharpen your skills. Beat the leaderboard.</p>
+    <div class="header__divider">
+      <span></span>
+      <span class="header__icon">🕹️</span>
+      <span></span>
+    </div>
+  </header>
+
+  <!-- ===== GAME GRID ===== -->
+  <main class="arcade" id="arcade-grid">
+    <!-- Cards injected by arcade.js -->
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer__line"></div>
+    <p class="footer__text">
+      Built for <strong>CrackCode</strong> &mdash; learn to code through play
+    </p>
+    <p class="footer__copy">&copy; 2026 CrackCode. All rights reserved.</p>
+  </footer>
+
+  <script src="./scripts/arcade.js"></script>
+</body>
+</html>
